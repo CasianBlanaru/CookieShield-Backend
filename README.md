@@ -33,12 +33,13 @@ npm run build
 npm start
 ```
 
-Optional environment variables can be configured via `.env` (see `.env.example`):
+Optional environment variables can be configured via `.env` (see `.env.example`). If `APP_KEY` is omitted, a secure random hex key is generated at startup; for persistent token signing across restarts, set a 64-character hex string (generated via `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`):
 
 ```env
 PORT=3000
 APP_NAME="PixelCoda Shield Backend"
 APP_ENV=production
+APP_KEY=
 APP_URL=
 SESSION_DOMAIN=
 ```

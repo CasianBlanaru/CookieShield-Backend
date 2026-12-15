@@ -59,6 +59,14 @@ const users = new Map<number, UserRecord>();
 const authTokens = new Map<string, number>();
 let cookieSetting: CookieSettingData = {};
 
+const APP_KEY = process.env.APP_KEY?.trim() || crypto.randomBytes(32).toString('hex');
+
+export function createSignedCsrfToken(): string {
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const sig = crypto.createHmac('sha256', APP_KEY).update(nonce).digest('hex');
+  return `${nonce}.${sig}`;
+}
+
 export function getDefaultConfigData(apiKey: string, version = '2.1.0') {
   return {
     api_key: apiKey,
@@ -396,12 +404,24 @@ export function verifyUserCredentials(email: string, password: string): { user: 
 }
 
 export function createTokenForUser(userId: number): string {
-  const token = `${userId}|${crypto.randomBytes(24).toString('hex')}`;
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const payload = `${userId}.${nonce}`;
+  const sig = crypto.createHmac('sha256', APP_KEY).update(payload).digest('hex');
+  const token = `${payload}.${sig}`;
   authTokens.set(token, userId);
   return token;
 }
 
 export function getUserByToken(token: string): UserRecord | undefined {
+  const parts = token.split('.');
+  if (parts.length !== 3) return undefined;
+  const [userIdPart, nonce, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', APP_KEY).update(`${userIdPart}.${nonce}`).digest('hex');
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expectedBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return undefined;
+  }
   const userId = authTokens.get(token);
   if (!userId) return undefined;
   return users.get(userId);

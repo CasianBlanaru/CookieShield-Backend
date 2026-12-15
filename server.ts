@@ -1,10 +1,10 @@
 import express, { Request, Response, NextFunction } from 'express';
-import crypto from 'node:crypto';
 import path from 'node:path';
 import {
   ConfigRecord,
   ConsentAction,
   createConsent,
+  createSignedCsrfToken,
   createUser,
   deleteConfigById,
   deleteConsentsByVisitor,
@@ -121,7 +121,7 @@ app.get('/api/prod/location', (_req: Request, res: Response) => {
 });
 
 app.get('/api/csrf-token', (_req: Request, res: Response) => {
-  res.json({ token: crypto.randomBytes(20).toString('hex') });
+  res.json({ token: createSignedCsrfToken() });
 });
 
 // --- Config Routes ---
