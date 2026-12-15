@@ -1,6 +1,3 @@
-import crypto from 'node:crypto';
-import bcrypt from 'bcryptjs';
-
 export interface ConfigRecord {
   id: number;
   api_key: string;
@@ -59,11 +56,95 @@ const users = new Map<number, UserRecord>();
 const authTokens = new Map<string, number>();
 let cookieSetting: CookieSettingData = {};
 
-const APP_KEY = process.env.APP_KEY?.trim() || crypto.randomBytes(32).toString('hex');
+const encoder = new TextEncoder();
+let runtimeFallbackKey: string | null = null;
 
-export function createSignedCsrfToken(): string {
-  const nonce = crypto.randomBytes(16).toString('hex');
-  const sig = crypto.createHmac('sha256', APP_KEY).update(nonce).digest('hex');
+function randomHex(byteLength: number): string {
+  const bytes = new Uint8Array(byteLength);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function getSigningSecret(envSecret?: string): string {
+  const trimmed = envSecret?.trim();
+  if (trimmed) return trimmed;
+  if (!runtimeFallbackKey) {
+    runtimeFallbackKey = randomHex(32);
+  }
+  return runtimeFallbackKey;
+}
+
+async function hmacSha256Hex(secret: string, message: string): Promise<string> {
+  const key = await globalThis.crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const sig = await globalThis.crypto.subtle.sign('HMAC', key, encoder.encode(message));
+  return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+async function hashPassword(password: string): Promise<string> {
+  const salt = randomHex(16);
+  const keyMaterial = await globalThis.crypto.subtle.importKey(
+    'raw',
+    encoder.encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits'],
+  );
+  const derived = await globalThis.crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: encoder.encode(salt),
+      iterations: 100000,
+      hash: 'SHA-256',
+    },
+    keyMaterial,
+    256,
+  );
+  const hashHex = Array.from(new Uint8Array(derived), (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${salt}:${hashHex}`;
+}
+
+async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  const [salt, expectedHex] = stored.split(':');
+  if (!salt || !expectedHex) return false;
+  const keyMaterial = await globalThis.crypto.subtle.importKey(
+    'raw',
+    encoder.encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits'],
+  );
+  const derived = await globalThis.crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: encoder.encode(salt),
+      iterations: 100000,
+      hash: 'SHA-256',
+    },
+    keyMaterial,
+    256,
+  );
+  const actualHex = Array.from(new Uint8Array(derived), (b) => b.toString(16).padStart(2, '0')).join('');
+  return timingSafeEqualStr(actualHex, expectedHex);
+}
+
+export async function createSignedCsrfToken(envAppKey?: string): Promise<string> {
+  const nonce = randomHex(16);
+  const sig = await hmacSha256Hex(getSigningSecret(envAppKey), nonce);
   return `${nonce}.${sig}`;
 }
 
@@ -98,7 +179,8 @@ export function getDefaultConfigData(apiKey: string, version = '2.1.0') {
     ] as unknown[],
     translations: {
       en: {
-        banner_message: 'We use cookies to ensure essential site functionality and, with your consent, to analyze usage and improve your experience.',
+        banner_message:
+          'We use cookies to ensure essential site functionality and, with your consent, to analyze usage and improve your experience.',
         accept_all: 'Accept All',
         deny_all: 'Reject All',
         settings: 'Preferences',
@@ -110,7 +192,8 @@ export function getDefaultConfigData(apiKey: string, version = '2.1.0') {
         category_advertising: 'Marketing',
       },
       de: {
-        banner_message: 'Wir verwenden Cookies für den sicheren Betrieb unserer Website sowie – mit Ihrer Einwilligung – zur statistischen Auswertung und Verbesserung unseres Angebots.',
+        banner_message:
+          'Wir verwenden Cookies für den sicheren Betrieb unserer Website sowie – mit Ihrer Einwilligung – zur statistischen Auswertung und Verbesserung unseres Angebots.',
         accept_all: 'Alle akzeptieren',
         deny_all: 'Alle ablehnen',
         settings: 'Anpassen',
@@ -204,7 +287,7 @@ export function findOrCreateConfig(apiKey: string, version?: string | null): Con
   const now = new Date().toISOString();
 
   if (!existing) {
-    const defaults = getDefaultConfigData(apiKey, version || '1.0.0');
+    const defaults = getDefaultConfigData(apiKey, version || '2.1.0');
     const created: ConfigRecord = {
       id: nextConfigId++,
       ...defaults,
@@ -231,7 +314,7 @@ export function upsertConfig(payload: Partial<ConfigRecord> & { api_key: string 
     const record: ConfigRecord = {
       id: nextConfigId++,
       api_key: payload.api_key,
-      version: payload.version ?? '1.0.0',
+      version: payload.version ?? '2.1.0',
       consent_type: payload.consent_type ?? 'opt-in',
       consent_lifetime: payload.consent_lifetime ?? 365 * 24 * 60 * 60,
       is_granular_policy: payload.is_granular_policy ?? false,
@@ -310,10 +393,10 @@ export function createConsent(data: {
   const record: ConsentRecord = {
     id: nextConsentId++,
     api_key: data.api_key,
-    visitor_id: data.visitor_id || `v-${crypto.randomUUID()}`,
+    visitor_id: data.visitor_id || `v-${globalThis.crypto.randomUUID()}`,
     preferences: data.preferences,
     action: data.action,
-    config_version: data.config_version || '1.0.0',
+    config_version: data.config_version || '2.1.0',
     visitor_country: data.visitor_country ?? null,
     visitor_region: data.visitor_region ?? null,
     consent_policy: data.consent_policy ?? null,
@@ -379,47 +462,54 @@ export function findUserByEmail(email: string): UserRecord | undefined {
   return undefined;
 }
 
-export function createUser(name: string, email: string, password: string): { user: UserRecord; token: string } {
+export async function createUser(
+  name: string,
+  email: string,
+  password: string,
+  envAppKey?: string,
+): Promise<{ user: UserRecord; token: string }> {
   const now = new Date().toISOString();
   const user: UserRecord = {
     id: nextUserId++,
     name,
     email,
-    passwordHash: bcrypt.hashSync(password, 10),
+    passwordHash: await hashPassword(password),
     is_admin: false,
     created_at: now,
     updated_at: now,
   };
   users.set(user.id, user);
-  const token = createTokenForUser(user.id);
+  const token = await createTokenForUser(user.id, envAppKey);
   return { user, token };
 }
 
-export function verifyUserCredentials(email: string, password: string): { user: UserRecord; token: string } | null {
+export async function verifyUserCredentials(
+  email: string,
+  password: string,
+  envAppKey?: string,
+): Promise<{ user: UserRecord; token: string } | null> {
   const user = findUserByEmail(email);
   if (!user) return null;
-  if (!bcrypt.compareSync(password, user.passwordHash)) return null;
-  const token = createTokenForUser(user.id);
+  if (!(await verifyPassword(password, user.passwordHash))) return null;
+  const token = await createTokenForUser(user.id, envAppKey);
   return { user, token };
 }
 
-export function createTokenForUser(userId: number): string {
-  const nonce = crypto.randomBytes(16).toString('hex');
+export async function createTokenForUser(userId: number, envAppKey?: string): Promise<string> {
+  const nonce = randomHex(16);
   const payload = `${userId}.${nonce}`;
-  const sig = crypto.createHmac('sha256', APP_KEY).update(payload).digest('hex');
+  const sig = await hmacSha256Hex(getSigningSecret(envAppKey), payload);
   const token = `${payload}.${sig}`;
   authTokens.set(token, userId);
   return token;
 }
 
-export function getUserByToken(token: string): UserRecord | undefined {
+export async function getUserByToken(token: string, envAppKey?: string): Promise<UserRecord | undefined> {
   const parts = token.split('.');
   if (parts.length !== 3) return undefined;
   const [userIdPart, nonce, sig] = parts;
-  const expectedSig = crypto.createHmac('sha256', APP_KEY).update(`${userIdPart}.${nonce}`).digest('hex');
-  const sigBuf = Buffer.from(sig, 'utf8');
-  const expectedBuf = Buffer.from(expectedSig, 'utf8');
-  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+  const expectedSig = await hmacSha256Hex(getSigningSecret(envAppKey), `${userIdPart}.${nonce}`);
+  if (!timingSafeEqualStr(sig, expectedSig)) {
     return undefined;
   }
   const userId = authTokens.get(token);

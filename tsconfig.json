@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "outDir": "dist",
@@ -11,5 +12,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["server.ts", "src/**/*.ts", "api/**/*.ts"]
+  "include": ["server.ts", "src/**/*.ts", "api/**/*.ts", "functions/**/*.ts"]
 }
