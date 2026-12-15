@@ -1,22 +1,23 @@
 {
-    "name": "cookieshield-backend",
-    "private": true,
-    "type": "module",
-    "scripts": {
-        "build": "tsc && node -e \"const fs=require('fs'); for (const f of ['index.html','favicon.ico','favicon.svg','favicon-96x96.png','apple-touch-icon.png','logo.svg','robots.txt','_routes.json']) { if (fs.existsSync('public/'+f)) fs.copyFileSync('public/'+f, 'dist/'+f); }\"",
-        "dev": "tsx server.ts",
-        "lint": "tsc --noEmit",
-        "start": "node dist/server.js"
-    },
-    "dependencies": {
-        "@types/bcryptjs": "^2.4.6",
-        "@types/cors": "^2.8.19",
-        "@types/express": "^5.0.6",
-        "@types/node": "^26.6.12",
-        "bcryptjs": "^3.0.3",
-        "cors": "^2.8.6",
-        "express": "^5.3.0",
-        "tsx": "^4.23.16",
-        "typescript": "^7.0.2"
-    }
+  "name": "cookieshield-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('fs'); for (const f of ['index.html','favicon.ico','favicon.svg','favicon-96x96.png','apple-touch-icon.png','logo.svg','robots.txt','_routes.json']) { if (fs.existsSync('public/'+f)) fs.copyFileSync('public/'+f, 'dist/'+f); }\"",
+    "dev": "tsx server.ts",
+    "lint": "tsc --noEmit",
+    "start": "node dist/server.js",
+    "test:smoke": "node scripts/smoke-test.mjs"
+  },
+  "dependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
 }
