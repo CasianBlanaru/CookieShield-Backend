@@ -333,7 +333,7 @@ function handleUpdateCookieSettings(body: Record<string, unknown>, corsHeaders: 
 
 export async function handleApiRequest(
   request: Request,
-  env?: Record<string, string | undefined>,
+  env?: Record<string, unknown>,
 ): Promise<Response> {
   const origin = request.headers.get('origin');
   const corsHeaders = buildCorsHeaders(origin);
@@ -345,7 +345,7 @@ export async function handleApiRequest(
   const url = new URL(request.url);
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
   const method = request.method.toUpperCase();
-  const envAppKey = env?.APP_KEY;
+  const envAppKey = typeof env?.APP_KEY === 'string' ? env.APP_KEY : undefined;
 
   if (pathname === '/up' && method === 'GET') {
     return jsonResponse({ status: 'ok' }, 200, corsHeaders);

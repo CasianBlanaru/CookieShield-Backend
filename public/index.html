@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PixelCoda Shield — CookieShield Backend &amp; Consent API</title>
   <meta name="description" content="100% BITV 2.0 and GDPR/DSGVO compliant consent management REST API &amp; companion backend for PixelCoda Shield." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -58,12 +61,12 @@
       --shadow-capsule: 0 14px 34px -8px rgba(0, 0, 0, 0.55);
       --shadow-console: 0 28px 80px -24px rgba(0, 0, 0, 0.65);
 
-      --shield-fill: #11141d;
-      --shield-stroke: rgba(147, 197, 253, 0.55);
+      --shield-fill: #131c2e;
+      --shield-stroke: rgba(148, 163, 184, 0.48);
       --shield-inner: rgba(255, 255, 255, 0.14);
       --shield-ring-outer: rgba(147, 197, 253, 0.16);
-      --shield-ring-inner: rgba(96, 165, 250, 0.22);
-      --shield-pixel-main: #ffffff;
+      --shield-dot: #ffffff;
+      --shield-dot-glow: rgba(255, 255, 255, 0.24);
       --callout-line: rgba(255, 255, 255, 0.45);
 
       --status-ok-bg: rgba(34, 197, 94, 0.16);
@@ -110,12 +113,12 @@
       --shadow-capsule: 0 12px 30px -10px rgba(9, 11, 16, 0.14);
       --shadow-console: 0 28px 80px -24px rgba(9, 11, 16, 0.16);
 
-      --shield-fill: #0f172a;
-      --shield-stroke: rgba(29, 78, 216, 0.35);
-      --shield-inner: rgba(255, 255, 255, 0.18);
-      --shield-ring-outer: rgba(29, 78, 216, 0.16);
-      --shield-ring-inner: rgba(29, 78, 216, 0.24);
-      --shield-pixel-main: #ffffff;
+      --shield-fill: #131c2e;
+      --shield-stroke: rgba(30, 58, 138, 0.42);
+      --shield-inner: rgba(255, 255, 255, 0.16);
+      --shield-ring-outer: rgba(29, 78, 216, 0.2);
+      --shield-dot: #1d4ed8;
+      --shield-dot-glow: rgba(29, 78, 216, 0.2);
       --callout-line: rgba(9, 11, 16, 0.3);
 
       --status-ok-bg: #dcfce7;
@@ -1065,16 +1068,23 @@
   <header class="floating-header">
     <div class="header-inner">
       <a href="/" class="nav-capsule nav-capsule-brand">
-        <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <path d="M16 2.2L4.5 6.8V14.8C4.5 22.1 9.4 27.9 16 30C22.6 27.9 27.5 22.1 27.5 14.8V6.8L16 2.2Z" fill="#141926" stroke="rgba(147,197,253,0.45)" stroke-width="1.5" stroke-linejoin="round" />
-          <path d="M16 3.5L26.2 7.6V14.8C26.2 21.3 21.9 26.5 16 28.6V3.5Z" fill="#2563eb" fill-opacity="0.22" />
-          <rect x="9.5" y="9.5" width="3.8" height="3.8" rx="0.9" fill="#ffffff" />
-          <rect x="14.1" y="9.5" width="3.8" height="3.8" rx="0.9" fill="#60a5fa" />
-          <rect x="18.7" y="9.5" width="3.8" height="3.8" rx="0.9" fill="#3b82f6" />
-          <rect x="9.5" y="14.1" width="3.8" height="3.8" rx="0.9" fill="#93c5fd" />
-          <rect x="14.1" y="14.1" width="3.8" height="3.8" rx="0.9" fill="#ffffff" />
-          <rect x="9.5" y="18.7" width="3.8" height="3.8" rx="0.9" fill="#ffffff" fill-opacity="0.88" />
-          <path d="M15.6 19.6L17.6 21.6L22.2 16.5" stroke="#60a5fa" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="navShieldLeft" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#192338" />
+              <stop offset="100%" stop-color="#0f1729" />
+            </linearGradient>
+            <linearGradient id="navShieldRight" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#204080" />
+              <stop offset="100%" stop-color="#132957" />
+            </linearGradient>
+          </defs>
+          <path d="M16 4L5.5 8.5V16C5.5 22.3 10 27 16 29V4Z" fill="url(#navShieldLeft)" />
+          <path d="M16 4L26.5 8.5V16C26.5 22.3 22 27 16 29V4Z" fill="url(#navShieldRight)" />
+          <path d="M16 4L5.5 8.5V16C5.5 22.3 10 27 16 29C22 27 26.5 22.3 26.5 16V8.5L16 4Z" stroke="var(--shield-stroke)" stroke-width="1.2" stroke-linejoin="round" />
+          <path d="M16 6.4L7.7 10V15.8C7.7 20.8 11.2 24.6 16 26.4C20.8 24.6 24.3 20.8 24.3 15.8V10L16 6.4Z" stroke="var(--shield-inner)" stroke-width="0.9" stroke-linejoin="round" />
+          <path d="M11.6 16.4L14.4 19.2L20.4 13" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="21.2" cy="4.3" r="1.2" fill="var(--shield-dot)" />
         </svg>
         <span>PixelCoda <span style="color: var(--accent);">Shield</span></span>
       </a>
@@ -1173,18 +1183,24 @@
 
             <div class="shield-float">
               <svg width="260" height="280" viewBox="0 0 260 280" fill="none" aria-label="PixelCoda Shield Emblem">
-                <circle cx="130" cy="140" r="118" stroke="var(--shield-ring-outer)" stroke-dasharray="4 6" />
-                <circle cx="130" cy="140" r="94" stroke="var(--shield-ring-inner)" />
-                <path d="M130 34L48 67V128C48 183 83 227 130 244C177 227 212 183 212 128V67L130 34Z" fill="var(--shield-fill)" stroke="var(--shield-stroke)" stroke-width="2" stroke-linejoin="round" />
-                <path d="M130 44L202 73V128C202 177 171 216 130 232V44Z" fill="#2563eb" fill-opacity="0.18" />
-                <path d="M130 56L66 82V128C66 171 93 206 130 220C167 206 194 171 194 128V82L130 56Z" stroke="var(--shield-inner)" stroke-width="1.2" />
-                <rect x="92" y="96" width="20" height="20" rx="4" fill="var(--shield-pixel-main)" />
-                <rect x="120" y="96" width="20" height="20" rx="4" fill="#60a5fa" />
-                <rect x="148" y="96" width="20" height="20" rx="4" fill="#3b82f6" />
-                <rect x="92" y="124" width="20" height="20" rx="4" fill="#93c5fd" />
-                <rect x="120" y="124" width="20" height="20" rx="4" fill="var(--shield-pixel-main)" />
-                <rect x="92" y="152" width="20" height="20" rx="4" fill="var(--shield-pixel-main)" fill-opacity="0.85" />
-                <path d="M126 156L138 168L166 136" stroke="#60a5fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                <defs>
+                  <linearGradient id="heroShieldLeft" x1="0.2" y1="0" x2="0.8" y2="1">
+                    <stop offset="0%" stop-color="#192338" />
+                    <stop offset="100%" stop-color="#0e1626" />
+                  </linearGradient>
+                  <linearGradient id="heroShieldRight" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#204182" />
+                    <stop offset="100%" stop-color="#122754" />
+                  </linearGradient>
+                </defs>
+                <circle cx="130" cy="140" r="122" stroke="var(--shield-ring-outer)" stroke-width="1.2" stroke-dasharray="3 7" />
+                <circle cx="168" cy="40" r="6" fill="var(--shield-dot-glow)" />
+                <circle cx="168" cy="40" r="2.8" fill="var(--shield-dot)" />
+                <path d="M130 34L46 70V134C46 188 82 228 130 246V34Z" fill="url(#heroShieldLeft)" />
+                <path d="M130 34L214 70V134C214 188 178 228 130 246V34Z" fill="url(#heroShieldRight)" />
+                <path d="M130 34L46 70V134C46 188 82 228 130 246C178 228 214 188 214 134V70L130 34Z" stroke="var(--shield-stroke)" stroke-width="1.6" stroke-linejoin="round" />
+                <path d="M130 51L63 80V132C63 177 92 211 130 227C168 211 197 177 197 132V80L130 51Z" stroke="var(--shield-inner)" stroke-width="1.2" stroke-linejoin="round" />
+                <path d="M99 138L118 158L158 114" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
           </div>
