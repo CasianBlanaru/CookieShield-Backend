@@ -1,139 +1,81 @@
-# CookieShield Backend
+# PixelCoda Shield / CookieShield Backend
 
-A Laravel-based API server for the CookieShield consent management system. This server provides endpoints for retrieving configurations and storing consent decisions.
-
-## Motivation
-
-CookieShield was developed to create a 100% GDPR (DSGVO) and BITV compliant cookie consent solution that is completely free to use. Our goal is to provide a robust tool that allows website owners to meet legal requirements while maintaining full control over the design and functionality of their cookie banners. Privacy compliance should be accessible to everyone, not just those who can afford premium solutions.
+A Node.js (Express + TypeScript) REST API server for the **CookieShield / PixelCoda Shield** consent management system, compatible with [CookieShield Studio](https://cookie-shield-nine.vercel.app/) and [`CasianBlanaru/CookieShield`](https://github.com/CasianBlanaru/CookieShield).
 
 ## Features
 
-- 100% GDPR (DSGVO) and BITV compliant consent management
-- Free to use with all features included - no premium tiers
-- REST API for cookie consent configurations
-- Store and retrieve consent decisions with proper documentation
-- Administrative interface for managing configurations
-- Multi-language support for international websites
-- JSON-based configuration for flexible customization
-- Complete design freedom through the dashboard
+- 100% GDPR (DSGVO) & BITV 2.0 compliant consent management API
+- Dynamic configuration sync (`GET /api/prod/config.json`, `POST /api/prod/config`)
+- Verifiable consent decision logging & GDPR Art. 17 erasure (`POST /api/prod/consent`, `GET/DELETE /api/prod/consent/:visitorId`)
+- Geo-location jurisdiction detection (`GET /api/location`)
+- Admin configuration & consent audit log endpoints (`/api/admin/configs`, `/api/admin/consents`)
+- Bearer token authentication & account cookie settings (`/api/register`, `/api/login`, `/api/cookie-settings`)
+- Bilingual (`EN` / `DE`) landing page with interactive live API console
 
 ## Requirements
 
-- PHP 8.1+
-- Composer
-- MySQL, PostgreSQL, or SQLite
+- Node.js 20+ (Node.js 22 recommended)
+- npm
 
-## Installation
-
-1. Clone the repository
-2. Install dependencies:
+## Installation & Local Development
 
 ```bash
-composer install
+npm install
+npm run dev
 ```
 
-3. Configure the `.env` file (copy from `.env.example`):
+The server starts on `http://0.0.0.0:3000`.
+
+## Build & Production Start
 
 ```bash
-cp .env.example .env
-php artisan key:generate
+npm run build
+npm start
 ```
 
-4. Configure database connection in the `.env` file:
+Optional environment variables can be configured via `.env` (see `.env.example`):
 
+```env
+PORT=3000
+APP_NAME="PixelCoda Shield Backend"
+APP_ENV=production
+APP_URL=
+SESSION_DOMAIN=
 ```
-DB_CONNECTION=sqlite
-DB_DATABASE=/absolute/path/to/database/database.sqlite
-```
-
-Or for MySQL:
-
-```
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=cookieshield
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-5. Run database migrations:
-
-```bash
-php artisan migrate
-```
-
-6. Seed the database:
-
-```bash
-php artisan db:seed
-```
-
-## Starting the Server
-
-Start the development server:
-
-```bash
-php artisan serve
-```
-
-The server will be accessible at `http://localhost:8000`.
 
 ## API Endpoints
 
+### Health & Geo-Location
+- `GET /up` — Health check
+- `GET /api/test` — Backend connectivity check
+- `GET /api/location` — Geo-location metadata (`country`, `region`)
+- `GET /api/csrf-token` — CSRF token endpoint
+
 ### Configuration
+- `GET /api/prod/config.json?apiKey=test-api-key&v=2.1.0` (and `GET /api/config`)
+- `POST /api/prod/config` (and `POST /api/config`)
 
-- `GET /api/prod/config.json?apiKey=your-api-key&v=1.0.0`: Retrieve configuration
-- `POST /api/prod/config`: Save configuration
+### Consent & Erasure
+- `POST /api/prod/consent` (and `POST /api/consent`)
+- `GET /api/prod/consent/:visitorId?apiKey=...`
+- `DELETE /api/prod/consent/:visitorId?apiKey=...`
 
-### Consent
+### Admin & Audit
+- `GET /api/admin/configs`
+- `GET /api/admin/configs/:id`
+- `PUT /api/admin/configs/:id`
+- `DELETE /api/admin/configs/:id`
+- `GET /api/admin/consents`
+- `GET /api/admin/consents/:id`
+- `GET /api/admin/consents/api-key/:apiKey`
 
-- `POST /api/prod/consent`: Store consent decision
-- `GET /api/prod/consent/{visitorId}?apiKey=your-api-key`: Retrieve consent for a visitor
-- `DELETE /api/prod/consent/{visitorId}?apiKey=your-api-key`: Delete consent for a visitor
-
-### Admin Area
-
-- `GET /api/admin/configs`: List all configurations
-- `GET /api/admin/configs/{id}`: Show a specific configuration
-- `PUT /api/admin/configs/{id}`: Update a configuration
-- `DELETE /api/admin/configs/{id}`: Delete a configuration
-- `GET /api/admin/consents`: List all consents
-- `GET /api/admin/consents/{id}`: Show a specific consent
-- `GET /api/admin/consents/api-key/{apiKey}`: List consents for an API key
-
-## Integration with the CookieShield Dashboard
-
-In the client (`config-example.js`), adjust the API endpoints:
-
-```javascript
-window.__COOKIE_BANNER_SETTINGS__ = {
-  apiKey: 'your-api-key',
-  // ...
-  apiEndpoints: {
-    config: 'http://localhost:8000/api/prod',
-    consent: 'http://localhost:8000/api/prod/consent',
-    location: 'http://localhost:8000/api/prod/location'
-  }
-};
-```
-
-## Production Environment
-
-For production environments, we recommend:
-
-1. Setting up a proper web server (Nginx, Apache)
-2. Configuring SSL/TLS
-3. Setting up rate limiting and caching
-4. Protecting admin routes with authentication
-
-## Developer
-
-Developed by Casian Blanaru at PixelCoda.
-
-- Email: casian@casianus.com
-- Company: PixelCoda
+### Auth & Cookie Settings
+- `POST /api/register`
+- `POST /api/login`
+- `GET /api/cookie-settings` (Bearer token)
+- `POST /api/cookie-settings` (Bearer token)
+- `ALL /api/proxy/*`
 
 ## License
 
-This project is licensed under the MIT License. See the LICENSE file for details.
+MIT License. Built by Casian Blanaru · PixelCoda.
