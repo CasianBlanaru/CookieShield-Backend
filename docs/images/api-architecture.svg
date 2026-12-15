@@ -1,0 +1,49 @@
+<svg width="1200" height="440" viewBox="0 0 1200 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="440" rx="20" fill="#0d1017" />
+  <rect x="1" y="1" width="1198" height="438" rx="19" stroke="#ffffff" stroke-opacity="0.12" />
+
+  <text x="48" y="54" fill="#93c5fd" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">SYSTEM ARCHITECTURE · COOKIESHIELD STUDIO ↔ BACKEND API</text>
+
+  <!-- Column 1: Frontend Studio & Embeds -->
+  <rect x="48" y="88" width="310" height="296" rx="16" fill="#11141d" stroke="#60a5fa" stroke-opacity="0.35" />
+  <text x="72" y="126" fill="#ffffff" font-family="system-ui, sans-serif" font-size="19" font-weight="700">CookieShield Studio</text>
+  <text x="72" y="150" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12">cookie-shield-nine.vercel.app</text>
+  <rect x="72" y="178" width="262" height="48" rx="10" fill="#171b27" stroke="#ffffff" stroke-opacity="0.1" />
+  <text x="88" y="207" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Next.js 15 Banner Designer</text>
+  <rect x="72" y="240" width="262" height="48" rx="10" fill="#171b27" stroke="#ffffff" stroke-opacity="0.1" />
+  <text x="88" y="269" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13" font-weight="600">pixelcoda-shield.js (Shadow DOM)</text>
+  <rect x="72" y="302" width="262" height="48" rx="10" fill="#171b27" stroke="#ffffff" stroke-opacity="0.1" />
+  <text x="88" y="331" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Google Consent Mode v2</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M366 236H436" stroke="#60a5fa" stroke-width="2" stroke-dasharray="5 5" />
+  <polygon points="434,230 446,236 434,242" fill="#60a5fa" />
+
+  <!-- Column 2: Web-Standard API Router -->
+  <rect x="448" y="88" width="320" height="296" rx="16" fill="#11141d" stroke="#3b82f6" stroke-opacity="0.6" />
+  <text x="472" y="126" fill="#ffffff" font-family="system-ui, sans-serif" font-size="19" font-weight="700">CookieShield-Backend</text>
+  <text x="472" y="150" fill="#93c5fd" font-family="ui-monospace, monospace" font-size="12">src/apiRouter.ts + src/store.ts</text>
+  <rect x="472" y="178" width="272" height="36" rx="8" fill="#1d4ed8" fill-opacity="0.22" stroke="#60a5fa" stroke-opacity="0.35" />
+  <text x="486" y="201" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">GET/POST /api/prod/config(.json)</text>
+  <rect x="472" y="224" width="272" height="36" rx="8" fill="#1d4ed8" fill-opacity="0.22" stroke="#60a5fa" stroke-opacity="0.35" />
+  <text x="486" y="247" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">POST/GET/DEL /api/prod/consent</text>
+  <rect x="472" y="270" width="272" height="36" rx="8" fill="#1d4ed8" fill-opacity="0.22" stroke="#60a5fa" stroke-opacity="0.35" />
+  <text x="486" y="293" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">GET /api/location · /api/test</text>
+  <rect x="472" y="316" width="272" height="36" rx="8" fill="#1d4ed8" fill-opacity="0.22" stroke="#60a5fa" stroke-opacity="0.35" />
+  <text x="486" y="339" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">GET /api/admin/consents · Auth</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M776 236H846" stroke="#60a5fa" stroke-width="2" stroke-dasharray="5 5" />
+  <polygon points="844,230 856,236 844,242" fill="#60a5fa" />
+
+  <!-- Column 3: Deployment Targets -->
+  <rect x="858" y="88" width="294" height="296" rx="16" fill="#11141d" stroke="#ffffff" stroke-opacity="0.16" />
+  <text x="882" y="126" fill="#ffffff" font-family="system-ui, sans-serif" font-size="19" font-weight="700">Edge &amp; Node Runtimes</text>
+  <text x="882" y="150" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12">Zero Node-only core deps</text>
+  <rect x="882" y="178" width="246" height="48" rx="10" fill="#171b27" stroke="#ffffff" stroke-opacity="0.1" />
+  <text x="898" y="207" fill="#86efac" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Cloudflare Workers (src/worker.ts)</text>
+  <rect x="882" y="240" width="246" height="48" rx="10" fill="#171b27" stroke="#ffffff" stroke-opacity="0.1" />
+  <text x="898" y="269" fill="#93c5fd" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Vercel Functions (api/index.ts)</text>
+  <rect x="882" y="302" width="246" height="48" rx="10" fill="#171b27" stroke="#ffffff" stroke-opacity="0.1" />
+  <text x="898" y="331" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Node.js / Express (server.ts)</text>
+</svg>

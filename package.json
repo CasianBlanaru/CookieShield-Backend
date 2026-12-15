@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "tsc && node -e \"const fs=require('fs'); for (const f of ['index.html','favicon.ico','favicon.svg','robots.txt','_routes.json']) { if (fs.existsSync('public/'+f)) fs.copyFileSync('public/'+f, 'dist/'+f); }\"",
+        "build": "tsc && node -e \"const fs=require('fs'); for (const f of ['index.html','favicon.ico','favicon.svg','favicon-96x96.png','apple-touch-icon.png','logo.svg','robots.txt','_routes.json']) { if (fs.existsSync('public/'+f)) fs.copyFileSync('public/'+f, 'dist/'+f); }\"",
         "dev": "tsx server.ts",
         "lint": "tsc --noEmit",
         "start": "node dist/server.js"
