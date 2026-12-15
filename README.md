@@ -130,6 +130,22 @@ npm run build
 npm start
 ```
 
+### Read-only Deployment Smoke Test
+
+Run the non-mutating checks against the deployed API:
+
+```bash
+npm run test:smoke
+```
+
+The script checks `/up`, `/api/test`, `/api/location`, the seeded production config, the demo visitor consent lookup, and the consent audit endpoint. It uses GET requests only and does not create, update, or delete records.
+
+Override the target when needed:
+
+```bash
+API_BASE_URL=https://your-backend.example API_KEY=your-test-key VISITOR_ID=your-demo-visitor npm run test:smoke
+```
+
 ### Environment Variables (`.env.example`)
 
 ```env
