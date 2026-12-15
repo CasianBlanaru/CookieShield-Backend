@@ -41,7 +41,6 @@ APP_NAME="PixelCoda Shield Backend"
 APP_ENV=production
 APP_KEY=
 APP_URL=
-SESSION_DOMAIN=
 ```
 
 ## API Endpoints
